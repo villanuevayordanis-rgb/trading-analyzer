@@ -23,7 +23,7 @@ jobs:
           $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
         run: |
-          buildozer -v android debug > build.log 2>&1 || { echo '=== ERROR GRADLE ==='; grep -n -A25 -E "What went wrong|FAILURE:" build.log | head -80; echo '=== OTROS ==='; grep -n -E "error:|Execution failed|Could not|licence" build.log | tail -20; exit 1; }
+          buildozer -v android debug > build.log 2>&1 || { N=$(grep -n -m1 -E "Error compiling Cython|Traceback|error:" build.log | cut -d: -f1); N=${N:-100}; echo "=== PRIMER ERROR (linea $N) ==="; sed -n "$((N-12)),$((N+25))p" build.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: trading-apk
