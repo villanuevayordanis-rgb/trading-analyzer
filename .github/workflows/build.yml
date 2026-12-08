@@ -23,7 +23,7 @@ jobs:
           $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
         run: |
-          buildozer -v android debug > build.log 2>&1 || { N=$(grep -n "gradlew failed" build.log | tail -1 | cut -d: -f1); N=${N:-$(wc -l < build.log)}; echo "=== GRADLE (antes de linea $N) ==="; sed -n "$((N-70)),${N}p" build.log | cut -c1-220; echo "=== PALABRAS CLAVE ==="; grep -n -E "FAILURE|What went wrong|Execution failed|BUILD FAILED|Caused by|Could not|licen" build.log | tail -12 | cut -c1-220; exit 1; }
+          buildozer -v android debug > build.log 2>&1 || { echo "=== CAUSA GRADLE ==="; grep -m1 -A14 "^\* What went wrong" build.log | cut -c1-220; echo "=== TAREA ==="; grep -m1 -A8 "Execution failed for task" build.log | cut -c1-220; echo "=== FIN ==="; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: trading-apk
