@@ -9,6 +9,7 @@ requirements = python3,kivy==2.3.0,openssl,certifi
 orientation = portrait
 android.permissions = INTERNET
 android.api = 33
+android.ndk = 25b
 android.minapi = 24
 android.archs = arm64-v8a
 android.accept_sdk_license = True

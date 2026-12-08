@@ -24,7 +24,7 @@ jobs:
           $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
         run: |
-          buildozer -v android debug > build.log 2>&1 || { echo '=== ULTIMAS LINEAS ==='; tail -60 build.log; exit 1; }
+          buildozer -v android debug > build.log 2>&1 || { echo '=== ULTIMAS LINEAS ==='; N=$(grep -n "Command failed" build.log | tail -1 | cut -d: -f1); N=${N:-$(wc -l < build.log)}; sed -n "$((N-90)),$((N+2))p" build.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: trading-apk
