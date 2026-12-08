@@ -19,12 +19,11 @@ jobs:
         run: |
           SDK=$HOME/.buildozer/android/platform/android-sdk
           SDKM=$(find $SDK -name sdkmanager -type f | head -1)
-          echo "sdkmanager en: $SDKM"
           yes | $SDKM --sdk_root=$SDK --licenses || true
           $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
         run: |
-          buildozer -v android debug > build.log 2>&1 || { echo '=== ULTIMAS LINEAS ==='; N=$(grep -n "Command failed" build.log | tail -1 | cut -d: -f1); N=${N:-$(wc -l < build.log)}; sed -n "$((N-90)),$((N+2))p" build.log; exit 1; }
+          buildozer -v android debug > build.log 2>&1 || { echo '=== ERROR GRADLE ==='; grep -n -A25 -E "What went wrong|FAILURE:" build.log | head -80; echo '=== OTROS ==='; grep -n -E "error:|Execution failed|Could not|licence" build.log | tail -20; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: trading-apk
