@@ -17,9 +17,11 @@ jobs:
         run: buildozer -v android debug || true
       - name: Instalar build-tools estable
         run: |
-          SDKM=$(find ~/.buildozer/android/platform/android-sdk -name sdkmanager -type f | head -1)
-          yes | $SDKM --licenses || true
-          $SDKM "build-tools;34.0.0"
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          SDKM=$(find $SDK -name sdkmanager -type f | head -1)
+          echo "sdkmanager en: $SDKM"
+          yes | $SDKM --sdk_root=$SDK --licenses || true
+          $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
