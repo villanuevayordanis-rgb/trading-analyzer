@@ -1,0 +1,39 @@
+name: Revisar APK
+on: push
+permissions:
+  actions: read
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Bajar el ultimo APK armado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh run list -R ${{ github.repository }} --workflow "Build APK" --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          gh run download $ID -R ${{ github.repository }} -n trading-apk -D apk
+          ls -la apk
+      - name: Diagnostico
+        run: |
+          BT=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)
+          APK=$(ls apk/*.apk | head -1)
+          echo "=== DATOS DEL APK ==="
+          $BT/aapt dump badging $APK | grep -E "^package:|sdkVersion|targetSdkVersion|native-code" | cut -c1-200
+          echo "=== FIRMA ==="
+          $BT/apksigner verify --verbose $APK 2>&1 | head -8
+          echo "=== ALINEACION ==="
+          $BT/zipalign -c 4 $APK && echo ALINEADO || echo NO_ALINEADO
+      - name: Realinear y firmar de nuevo
+        run: |
+          BT=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)
+          APK=$(ls apk/*.apk | head -1)
+          mkdir -p out
+          keytool -genkeypair -keystore k.jks -alias a -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Trading"
+          $BT/zipalign -f -p 4 $APK alineado.apk
+          $BT/apksigner sign --ks k.jks --ks-pass pass:android --out out/trading-firmado.apk alineado.apk
+          $BT/apksigner verify --verbose out/trading-firmado.apk | head -6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-firmado
+          path: out/trading-firmado.apk
