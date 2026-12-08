@@ -23,7 +23,8 @@ jobs:
           yes | $SDKM --sdk_root=$SDK --licenses || true
           $SDKM --sdk_root=$SDK "build-tools;34.0.0"
       - name: Armado 2 (final)
-        run: buildozer -v android debug
+        run: |
+          buildozer -v android debug > build.log 2>&1 || { echo '=== ULTIMAS LINEAS ==='; tail -60 build.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: trading-apk
